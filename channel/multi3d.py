@@ -4,8 +4,11 @@ Scenes: 1 to 3 of the 10 objects from scenes3d.py, each in a different direction
 at random distances in front of the head-height depth camera. Objects may partly hide each other.
 
 Order rule: announce the nearest object first, then the next nearest. At most two objects are announced; a
-third, furthest one is left out. A slot network reads the 64 x 64 depth image and fills two message slots:
-  slot 1, slot 2: what (10 objects, or "none" for slot 2 when there is only one object), where (3), near (< 3 m)
+third, furthest one is left out. A sector network reads the 64 x 64 depth image and reports, for each of the
+three directions, which object is there (or none) and how far away it is. The message is then built from that:
+the two nearest reported objects, nearest first, each as what, where and near (< 3 m).
+(A first version predicted the two message slots directly; it had to learn the ordering itself and got only
+59% of whole messages right.)
 
 The test page plays slot 1 then slot 2, so the listener hears the network's own answers, mistakes included.
 
@@ -107,39 +110,64 @@ def chunk(g):
         labels[present, slot, 0] = cls[r, o][present]
         labels[present, slot, 1] = sect[r, o][present]
         labels[present, slot, 2] = (dist[r, o] < NEAR_M).long()[present]
+    sector = torch.full((b, ND), NONE, dtype=torch.long)
+    sdist = torch.zeros(b, ND)
+    for j in range(k):
+        r = torch.arange(b)[seen[:, j]]
+        sector[r, sect[r, j]] = cls[r, j]
+        sdist[r, sect[r, j]] = dist[r, j]
     keep = labels[:, 0, 0] != NONE
-    return img[keep].half(), (thumb[keep] * 255).byte(), labels[keep], seen[keep].sum(1)
+    return img[keep].half(), (thumb[keep] * 255).byte(), labels[keep], seen[keep].sum(1), sector[keep], sdist[keep]
 
 
 def make(n, seed):
     g = torch.Generator().manual_seed(seed)
     torch.manual_seed(seed)
-    X, T, L, K = [], [], [], []
+    X, T, L, K, S, D = [], [], [], [], [], []
     while sum(len(x) for x in X) < n:
-        x, t, l, k = chunk(g)
-        X.append(x); T.append(t); L.append(l); K.append(k)
-    return torch.cat(X)[:n], torch.cat(T)[:n], torch.cat(L)[:n], torch.cat(K)[:n]
+        x, t, l, k, sc, sd = chunk(g)
+        X.append(x); T.append(t); L.append(l); K.append(k); S.append(sc); D.append(sd)
+    return tuple(torch.cat(a)[:n] for a in (X, T, L, K, S, D))
 
 
-class SlotNet2(nn.Module):
+class SectorNet(nn.Module):
+    """For each direction sector: object class or none (11-way), and log distance."""
+
     def __init__(self):
         super().__init__()
         self.conv = nn.Sequential(
-            nn.Conv2d(2, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(2, 32, 3, padding=1), nn.ReLU(), nn.Conv2d(32, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(64, 96, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(4))
-        self.fc = nn.Sequential(nn.Flatten(), nn.Linear(96 * 16, 384), nn.ReLU(), nn.Linear(384, 2 * (11 + ND + 2)))
+            nn.Conv2d(64, 128, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(128, 128, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(4))
+        self.fc = nn.Sequential(nn.Flatten(), nn.Linear(128 * 16, 512), nn.ReLU(), nn.Dropout(0.2), nn.Linear(512, ND * 12))
 
     def forward(self, x):
-        o = self.fc(self.conv(x)).reshape(-1, 2, 11 + ND + 2)
-        return o[..., :11], o[..., 11:11 + ND], o[..., 11 + ND:]
+        o = self.fc(self.conv(x)).reshape(-1, ND, 12)
+        return o[..., :11], o[..., 11]
 
 
-def loss_fn(out, lab):
-    a, w, n = out
-    total = F.cross_entropy(a.reshape(-1, 11), lab[:, :, 0].reshape(-1))
-    m = lab[:, :, 1] >= 0
-    return total + F.cross_entropy(w[m], lab[:, :, 1][m]) + F.cross_entropy(n[m], lab[:, :, 2][m])
+def loss_fn(out, sector, sdist):
+    logits, logd = out
+    m = sector != NONE
+    return F.cross_entropy(logits.reshape(-1, 11), sector.reshape(-1)) + F.smooth_l1_loss(logd[m], sdist[m].log())
+
+
+def message(logits, logd):
+    """Sector predictions -> two message slots [b, 2, 3] (what, where, near), nearest first; empty slot = NONE."""
+    cls = logits.argmax(-1)
+    d = torch.where(cls != NONE, logd.exp(), torch.full_like(logd, 1e9))
+    order = d.argsort(1)
+    msg = torch.full((len(cls), 2, 3), -1, dtype=torch.long)
+    msg[:, :, 0] = NONE
+    r = torch.arange(len(cls))
+    for slot in range(2):
+        o = order[:, slot]
+        ok = cls[r, o] != NONE
+        msg[ok, slot, 0] = cls[r, o][ok]
+        msg[ok, slot, 1] = o[ok]
+        msg[ok, slot, 2] = (d[r, o] < NEAR_M).long()[ok]
+    return msg
 
 
 if __name__ == "__main__":
@@ -150,33 +178,30 @@ if __name__ == "__main__":
     nte = int(sys.argv[4]) if len(sys.argv) > 4 else 2000
     epochs = int(sys.argv[5]) if len(sys.argv) > 5 else 25
     t0 = time.time()
-    Xtr, _, Ltr, Ktr = make(ntr, 0)
+    Xtr, _, Ltr, Ktr, Str, Dtr = make(ntr, 0)
     print("train rendered", len(Xtr), f"{time.time()-t0:.0f}s", flush=True)
-    Xte, Tte, Lte, Kte = make(nte, 1)
+    Xte, Tte, Lte, Kte, Ste, Dte = make(nte, 1)
     print("test rendered", len(Xte), "objects per scene", torch.bincount(Kte).tolist(), f"{time.time()-t0:.0f}s", flush=True)
     torch.manual_seed(0)
-    net = SlotNet2()
+    net = SectorNet()
     opt = torch.optim.Adam(net.parameters(), 1e-3)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     for ep in range(epochs):
+        net.train()
         perm = torch.randperm(len(Xtr))
         for i in range(0, len(Xtr), 128):
             idx = perm[i:i + 128]
-            x = Xtr[idx].float()
-            lab = Ltr[idx]
+            x, sec, sd = Xtr[idx].float(), Str[idx], Dtr[idx]
             if torch.rand(1) < 0.5:                                   # mirror: left and right swap
-                x = x.flip(-1)
-                lab = lab.clone(); m = lab[:, :, 1] >= 0
-                lab[:, :, 1][m] = ND - 1 - lab[:, :, 1][m]
-            loss = loss_fn(net(x), lab)
+                x, sec, sd = x.flip(-1), sec.flip(1), sd.flip(1)
+            loss = loss_fn(net(x), sec, sd)
             opt.zero_grad(); loss.backward(); opt.step()
         sched.step()
         print("epoch", ep, round(loss.item(), 3), f"{time.time()-t0:.0f}s", flush=True)
     net.eval()
     with torch.no_grad():
-        outs = [net(Xte[i:i + 500].float()) for i in range(0, len(Xte), 500)]
-        pa = torch.cat([o[0].argmax(-1) for o in outs]); pw = torch.cat([o[1].argmax(-1) for o in outs])
-        pn = torch.cat([o[2].argmax(-1) for o in outs])
+        msg = torch.cat([message(*net(Xte[i:i + 500].float())) for i in range(0, len(Xte), 500)])
+    pa, pw, pn = msg[:, :, 0], msg[:, :, 1], msg[:, :, 2]
     res = {"classes": s3.CLASSES, "directions": DIRECTIONS, "near_m": NEAR_M, "n_train": len(Xtr), "n_test": len(Xte),
            "objects_per_scene_test": torch.bincount(Kte).tolist()}
     for slot in (0, 1):
