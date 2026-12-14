@@ -1,0 +1,275 @@
+<title>Two-Object Sound Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Neura-C first-try sound test, version 3: scenes with several objects, nearest announced first">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: same instrument panel as v2; two answer groups (first object, second object) under one sound stage */
+:root {
+  --bg: #eef0ec; --panel: #f9faf7; --ink: #1d2320; --muted: #5d6862; --line: #d3d8d2;
+  --accent: #2f6f5e; --accent-ink: #ffffff; --skin: #2a2f2c; --dot-off: #4a524d; --good: #2f7d4a; --bad: #b0412e;
+  --display: "Fraunces", Georgia, serif; --body: "Public Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.stage { display: grid; place-items: center; gap: 10px; min-height: 120px; }
+canvas.big { width: min(240px, 64vw); aspect-ratio: 1; max-width: 100%; border-radius: 8px; background: var(--skin); }
+.speaker { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.answers { display: grid; gap: 14px; }
+.answers > div { display: grid; gap: 6px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; }
+button { font: inherit; cursor: pointer; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 9px 11px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .5; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; justify-self: start; padding-inline: 20px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 0.8rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 10px; box-sizing: border-box; }
+ul.how { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.group { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 12px; }
+.group h3 { font-family: var(--display); font-weight: 500; font-size: 1.05rem; margin: 0; }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Neura-C · first try, no practice · headphones on · version 3</div>
+    <h1>Two things in front of you: what, where, how near?</h1>
+    <p class="muted">Each scene is what a head-height depth camera saw while walking, now with one, two or three objects at once. The sound code tells you the nearest object first, then the next one, and stays quiet about the rest. You say what you heard. No practice, no feedback until the end.</p>
+  </header>
+
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+
+  <section class="panel" id="intro">
+    <h2>How the sound code works</h2>
+    <ul class="how">
+      <li>A beep comes from the object's direction: left, ahead or right. One slow beep means far; three quick beeps mean near (under 3 m), like a parking sensor. Then a voice says what it is.</li>
+      <li>The <b>nearest</b> object always comes first. If there is a second object, a second beep and word follow. If nothing follows, there was only one.</li>
+    </ul>
+    <p class="muted">20 scenes, about 4 minutes. Check your headphones first.</p>
+    <div class="row"><button id="checkL">Play left</button><button id="checkA">Play ahead</button><button id="checkR">Play right</button><button id="checkV">Play voice</button><span class="muted" id="checkMsg"></span></div>
+    <button class="primary" id="start" disabled>Start</button>
+    <p class="muted" id="loadmsg">Loading scenes…</p>
+  </section>
+
+  <section class="panel" id="trialPanel" hidden>
+    <div class="meta"><span>Sound code</span><span id="trialCount"></span></div>
+    <div class="stage">
+      <div class="speaker" id="speaker">Listening…</div>
+      <button id="replay">Play again</button>
+    </div>
+    <div class="answers">
+      <div class="group">
+        <h3>First (nearest) object</h3>
+        <div><span class="label">What</span><div class="choices" id="what0"></div></div>
+        <div><span class="label">Where</span><div class="choices" id="where0"></div></div>
+        <div><span class="label">How near</span><div class="choices" id="near0"></div></div>
+      </div>
+      <div class="group">
+        <h3>Second object</h3>
+        <div><span class="label">What</span><div class="choices" id="what1"></div></div>
+        <div id="rest1"><span class="label">Where</span><div class="choices" id="where1"></div></div>
+        <div id="restn1"><span class="label">How near</span><div class="choices" id="near1"></div></div>
+      </div>
+    </div>
+    <button class="primary" id="submit" disabled>Next</button>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <h2>Your first-try scores</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scored against</th><th>First object, all three</th><th>Second object right</th><th>Whole message</th><th>Median time</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table></div>
+    <p class="muted">"What you heard" checks whether the code got through to you. "The real scene" also counts the network's own mistakes, so it is the end-to-end number.</p>
+    <p class="muted" id="netNote"></p>
+    <p class="muted" id="saveMsg"></p>
+    <textarea id="summary" readonly aria-label="Summary"></textarea>
+    <div class="row"><button id="copy">Copy summary</button><span class="muted" id="copyMsg"></span></div>
+  </section>
+</div>
+
+<script>
+const N_TRIALS = 20, VERSION = 3, NONE = 10;
+const NEAR = ["Near (under 3 m)", "Far"];
+const SPOKEN = ["Person", "Dog", "Chair", "Table", "Car", "Stairs", "Entrance", "Sign post", "Bin", "Sofa"];
+const $ = (id) => document.getElementById(id);
+let data, ac, voice = null, trials, t, startTime, answers = [], db = null, userId = "local", spoke = true, cur, playing = 0;
+const angleOf = (where) => -60 + 120 * where / (data.directions.length - 1);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+const pct = (k, n) => n ? Math.round(100 * k / n) : 0;
+
+// ---------- sound ----------
+function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; }
+function beep(angle, at, len = 0.09) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain(), p = a.createPanner();
+  o.frequency.value = 660; o.type = "triangle";
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.5, at + 0.01); g.gain.linearRampToValueAtTime(0, at + len);
+  p.panningModel = "HRTF"; p.distanceModel = "linear"; p.refDistance = 1; p.maxDistance = 10; p.rolloffFactor = 0;
+  const r = angle * Math.PI / 180;
+  if (p.positionX) { p.positionX.value = Math.sin(r); p.positionY.value = 0; p.positionZ.value = -Math.cos(r); } else p.setPosition(Math.sin(r), 0, -Math.cos(r));
+  o.connect(g); g.connect(p); p.connect(a.destination);
+  o.start(at); o.stop(at + len + 0.02);
+}
+function say(word) {
+  return new Promise((res) => {
+    if (!("speechSynthesis" in window)) { spoke = false; $("speaker").textContent += " " + word; return res(); }
+    const u = new SpeechSynthesisUtterance(word); if (voice) u.voice = voice; u.rate = 1.0;
+    u.onend = res; u.onerror = () => { spoke = false; $("speaker").textContent += " " + word; res(); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    setTimeout(res, 2500);
+  });
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function playSlot([what, where, near]) {
+  const a = audio(), t0 = a.currentTime + 0.05;
+  if (near === 1) [0, 0.14, 0.28].forEach((d) => beep(angleOf(where), t0 + d)); else beep(angleOf(where), t0, 0.22);
+  await wait(650);
+  await say(SPOKEN[what]);
+}
+// The message: nearest slot, a pause, then the second slot if the network found one
+async function playMessage(msg) {
+  const id = ++playing;
+  $("speaker").textContent = "Listening…"; $("replay").disabled = true;
+  await playSlot(msg[0]);
+  if (id === playing && msg[1][0] !== NONE) { await wait(500); if (id === playing) await playSlot(msg[1]); }
+  if (id === playing) { $("replay").disabled = false; if (spoke) $("speaker").textContent = "Done"; }
+}
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); voice = vs.find((v) => /^en/i.test(v.lang)) || vs[0] || null; } catch (e) {} }
+
+// ---------- flow ----------
+function show(id) { ["intro", "trialPanel", "resultPanel"].forEach((p) => ($(p).hidden = p !== id)); }
+function setProgress() { $("progress").style.width = (100 * t / N_TRIALS) + "%"; }
+function ready() {
+  const a = cur[0].every((v) => v >= 0);
+  const b = cur[1][0] === NONE || cur[1].every((v) => v >= 0);
+  $("submit").disabled = !(a && b);
+}
+function buttons(el, names, slot, j) {
+  el.innerHTML = "";
+  names.forEach((name, i) => {
+    const b = document.createElement("button"); b.textContent = name; b.setAttribute("aria-pressed", "false");
+    const val = (slot === 1 && j === 0 && i === names.length - 1) ? NONE : i;
+    b.onclick = () => {
+      [...el.children].forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true");
+      cur[slot][j] = val;
+      if (slot === 1 && j === 0) { const none = val === NONE; $("rest1").hidden = none; $("restn1").hidden = none; }
+      ready();
+    };
+    el.append(b);
+  });
+}
+function start() {
+  audio(); t = 0; answers = [];
+  trials = shuffle(data.truth.map((_, i) => i)).slice(0, N_TRIALS);
+  showTrial();
+}
+function showTrial() {
+  show("trialPanel");
+  const i = trials[t];
+  $("trialCount").textContent = `${t + 1} of ${N_TRIALS}`;
+  cur = [[-1, -1, -1], [-1, -1, -1]];
+  for (const s of [0, 1]) {
+    buttons($("what" + s), s ? [...SPOKEN, "Nothing else"] : SPOKEN, s, 0);
+    buttons($("where" + s), data.directions, s, 1);
+    buttons($("near" + s), NEAR, s, 2);
+  }
+  $("rest1").hidden = false; $("restn1").hidden = false;
+  $("submit").disabled = true;
+  $("replay").onclick = () => playMessage(data.said[i]);
+  playMessage(data.said[i]);
+  startTime = performance.now(); setProgress();
+}
+// Answers use near label 1 = near (button 0), like the data
+const toLabel = (s) => s[0] === NONE ? [NONE, -1, -1] : [s[0], s[1], s[2] === 0 ? 1 : 0];
+const sameSlot = (a, b) => a[0] === b[0] && (a[0] === NONE || (a[1] === b[1] && a[2] === b[2]));
+function submit() {
+  const i = trials[t], ans = cur.map(toLabel);
+  answers.push({ i, objects: data.objects[i], truth: data.truth[i], said: data.said[i], ans, ms: Math.round(performance.now() - startTime) });
+  playing++; try { speechSynthesis.cancel(); } catch (e) {}
+  t++;
+  if (t < N_TRIALS) return showTrial();
+  finish();
+}
+function score(ref) {
+  const n = answers.length;
+  const first = answers.filter((a) => sameSlot(a.ans[0], a[ref][0])).length;
+  const second = answers.filter((a) => sameSlot(a.ans[1], a[ref][1])).length;
+  const whole = answers.filter((a) => sameSlot(a.ans[0], a[ref][0]) && sameSlot(a.ans[1], a[ref][1])).length;
+  return { n, first, second, whole };
+}
+const enc = (s) => s[0] === NONE ? "none" : s.join(".");
+async function finish() {
+  $("progress").style.width = "100%"; show("resultPanel");
+  const med = median(answers.map((a) => a.ms)), body = $("resultBody"); body.innerHTML = "";
+  const heard = score("said"), real = score("truth");
+  const lines = [`Neura-C two-object sound test v${VERSION}, ${new Date().toISOString().slice(0, 10)}${spoke ? "" : " (voice unavailable, words shown as text)"}`];
+  [["What you heard", heard], ["The real scene", real]].forEach(([name, s]) => {
+    const tr = document.createElement("tr");
+    [name, `${pct(s.first, s.n)}% (${s.first}/${s.n})`, `${pct(s.second, s.n)}%`, `${pct(s.whole, s.n)}% (${s.whole}/${s.n})`, `${(med / 1000).toFixed(1)} s`]
+      .forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
+    body.append(tr);
+    lines.push(`${name}: first ${s.first}/${s.n}, second ${s.second}/${s.n}, whole ${s.whole}/${s.n}`);
+  });
+  lines.push(`median ${(med / 1000).toFixed(1)} s`);
+  const detail = answers.map((a) => `${a.objects}:${a.said.map(enc).join("+")}>${a.ans.map(enc).join("+")}`).join(" ");
+  lines.push("  answers (objects:said>answered, slot what.where.near): " + detail);
+  const netRight = data.said.filter((s, i) => s.every((sl, j) => sameSlot(sl, data.truth[i][j]))).length;
+  $("netNote").textContent = `On these ${data.truth.length} scenes the network's message matched the real scene ${pct(netRight, data.truth.length)}% of the time.`;
+  $("summary").value = lines.join("\n");
+  const out = { ts: Date.now(), version: VERSION, user: userId, spoke, heard, real, median_ms: med, answers: detail };
+  $("saveMsg").textContent = "Saving…";
+  if (!db) { $("saveMsg").textContent = "Saved in this page only. Copy the summary into the thread."; return; }
+  try { await db.collection("firsttry_multi").doc(String(out.ts)).set(out); $("saveMsg").textContent = "Saved. Claude can read it, so there's nothing to paste."; }
+  catch (e) { $("saveMsg").textContent = "Could not save online. Copy the summary into the thread."; }
+}
+
+async function connect() {
+  try {
+    const user = await window.claude?.use?.("user");
+    if (user) userId = (await user.id()) || "local";
+    db = await window.claude?.use?.("db");
+  } catch (e) { db = null; }
+}
+async function load() {
+  try {
+    data = await (await fetch("patterns_multi.json")).json();
+    $("start").disabled = false; $("loadmsg").textContent = "";
+  } catch (e) { $("loadmsg").textContent = "The scenes could not load. Reload the page; if it keeps happening, say so in the thread."; }
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  connect();
+}
+$("checkL").onclick = () => { beep(-60, audio().currentTime + 0.05, 0.25); $("checkMsg").textContent = "That should be in your left ear."; };
+$("checkA").onclick = () => { beep(0, audio().currentTime + 0.05, 0.25); $("checkMsg").textContent = "That should sound straight ahead, in the middle."; };
+$("checkR").onclick = () => { beep(60, audio().currentTime + 0.05, 0.25); $("checkMsg").textContent = "That should be in your right ear."; };
+$("checkV").onclick = async () => { $("checkMsg").textContent = ""; await say("chair"); $("checkMsg").textContent = spoke ? "You should have heard the word chair." : "Your browser has no voice, so words will be shown as text."; };
+$("start").onclick = () => data && start();
+$("submit").onclick = submit;
+$("copy").onclick = () => {
+  navigator.clipboard.writeText($("summary").value).then(() => ($("copyMsg").textContent = "Copied"),
+    () => { $("summary").select(); $("copyMsg").textContent = "Text selected; copy it with your keyboard"; });
+};
+load();
+</script>
