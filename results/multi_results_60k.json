@@ -1,0 +1,51 @@
+{
+ "classes": [
+  "Person",
+  "Dog",
+  "Chair",
+  "Table",
+  "Car",
+  "Stairs",
+  "Doorway",
+  "Signpost",
+  "Bin",
+  "Sofa"
+ ],
+ "directions": [
+  "Left",
+  "Ahead",
+  "Right"
+ ],
+ "near_m": 3.0,
+ "n_train": 60000,
+ "n_test": 3000,
+ "objects_per_scene_test": [
+  0,
+  1163,
+  1016,
+  821
+ ],
+ "slot1": {
+  "present_share": 1.0,
+  "what": 0.9333333373069763,
+  "where": 0.9259999990463257,
+  "near": 0.9440000057220459,
+  "all_three": 0.8676666617393494,
+  "says_none_correctly": null
+ },
+ "slot2": {
+  "present_share": 0.612333357334137,
+  "what": 0.8274360299110413,
+  "where": 0.8301578760147095,
+  "near": 0.9433859586715698,
+  "all_three": 0.7746325731277466,
+  "says_none_correctly": 0.9879621863365173
+ },
+ "first_message_right": 0.8676666617393494,
+ "whole_message_right": 0.7956666946411133,
+ "by_objects_in_scene": {
+  "1": 0.935511589050293,
+  "2": 0.7952755689620972,
+  "3": 0.598051130771637
+ }
+}
