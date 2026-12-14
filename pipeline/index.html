@@ -1,0 +1,381 @@
+<title>Neura-C pipeline</title>
+<meta name="claude:search" content="Interactive map of a wearable sensory-substitution pipeline: camera and depth sensor in, buzzing headband, forehead touch grid and spoken words out. A live street simulation shows what every model stage sees and outputs, with selectable model choices, a training plan with losses, and a table of public datasets plus a plan to collect new data. Looks like an engineering flowchart beside live sensor views.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#566170,#9aa6b4);--line:light-dark(#dde2e8,#27303a);
+--panel:light-dark(#f4f6f8,#171d23);--slab:#ffd84a;--slab-ink:#101418;--acc:light-dark(#1b5fd1,#7fb0ff);--hot:light-dark(#d23b1e,#ff7a5c);
+--screen:#0b0f13}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0;font-weight:800}
+h3{font-size:18px;margin:0;font-weight:700}
+p{margin:0;max-width:70ch}
+.mut{color:var(--mut)}
+.sub{font-size:17px;max-width:62ch}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow button{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.flow button[aria-pressed=true]{background:var(--slab);color:var(--slab-ink);border-color:var(--slab)}
+.flow i{color:var(--mut);font-style:normal}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.view{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start;transition:box-shadow .2s}
+.view.on{box-shadow:0 0 0 3px var(--slab)}
+.view canvas,.view svg{width:100%;height:auto;display:block;border-radius:6px;background:var(--screen)}
+.tag{font-size:13px;font-weight:700;color:var(--mut)}
+.tag b{color:var(--ink)}
+.voice{background:var(--screen);color:#fff;border-radius:6px;padding:14px;min-height:92px;display:grid;gap:4px;align-content:center;font-size:17px;font-weight:700}
+.voice small{font-weight:400;color:#9aa6b4;font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.pick button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 13px;min-height:44px;cursor:pointer}
+.ctl button[aria-pressed=true]{border-color:var(--ink)}
+.rank{display:grid;gap:6px;font-size:14px}
+.rank div{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:8px;align-items:center}
+.rank span.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.rank span.bar i{display:block;height:100%;background:var(--hot)}
+.detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+@media(max-width:760px){.detail{grid-template-columns:1fr}}
+.io{display:grid;grid-template-columns:5em 1fr;gap:4px 10px;font-size:15px}
+.io b{color:var(--mut);font-weight:600}
+.pick{display:grid;gap:8px}
+.pick button{text-align:left;display:grid;gap:2px;background:var(--bg)}
+.pick button[aria-pressed=true]{border:2px solid var(--ink);padding:8px 12px}
+.pick small{font-weight:400;color:var(--mut);font-size:13.5px}
+.pick em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.sum div{border-top:3px solid var(--ink);padding-top:8px;font-size:14px}
+.sum div b{display:block;font-size:15px}
+.big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1}
+.slab{background:var(--slab);color:var(--slab-ink);display:inline-block;padding:4px 10px;border-radius:4px}
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:3.2em 1fr;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.step .n{font-size:30px;font-weight:800;line-height:1;color:var(--mut)}
+.step ul{margin:6px 0 0;padding-left:1.1em;display:grid;gap:3px;max-width:75ch}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td:first-child{font-weight:700;white-space:nowrap}
+a{color:var(--acc)}
+.gap{background:var(--slab);color:var(--slab-ink);border-radius:10px;padding:18px 20px;display:grid;gap:6px}
+.gap p{max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.cols>div{border-top:3px solid var(--ink);padding-top:10px;display:grid;gap:6px;align-content:start}
+.cols ul{margin:0;padding-left:1.1em;display:grid;gap:3px;font-size:15px}
+.note{font-size:13.5px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.view{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<section class="band">
+  <div class="in">
+    <h1>Camera in, touch and voice out</h1>
+    <p class="sub mut">The whole Neura-C headband as one pipeline. Click a stage to see which model does it, what it takes in and what it hands on. The street below is a live illustration drawn by simple rules, not the trained models.</p>
+    <div class="flow" id="flow" role="group" aria-label="Pipeline stages"></div>
+    <div class="ctl">
+      <button id="play" aria-pressed="true">Pause</button>
+      <button data-scn="street" aria-pressed="true">Street</button>
+      <button data-scn="indoor" aria-pressed="false">Indoors</button>
+      <button id="speak" aria-pressed="false">Speak aloud: off</button>
+    </div>
+    <div class="sim">
+      <div class="view" data-v="sense depth detect ground"><div class="tag"><b>1–4 · What the camera sees</b> · colour = object, brighter = nearer, boxes = detections</div><canvas id="cam" width="480" height="300" aria-label="Head camera view with detections"></canvas></div>
+      <div class="view" data-v="track priority"><div class="tag"><b>5–6 · Scene memory, top view</b> · you at the bottom, walking up; arrows = movement</div><canvas id="map" width="480" height="300" aria-label="Top-down map of tracked objects"></canvas>
+        <div class="rank" id="rank" aria-live="off"></div></div>
+      <div class="view" data-v="buzz"><div class="tag"><b>7a · Headband buzzers</b> · 8 motors, faster pulse = nearer</div><svg id="ring" viewBox="0 0 300 220" aria-label="Headband buzzers seen from above"></svg></div>
+      <div class="view" data-v="grid"><div class="tag"><b>7b · Forehead grid</b> · 10 × 10 touch picture, outline + movement</div><canvas id="grid" width="300" height="300" aria-label="Forehead touch grid"></canvas></div>
+      <div class="view" data-v="voice describe"><div class="tag"><b>7c · Earpiece</b> · nearest first, then the next</div><div class="voice" id="voice"></div></div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="in">
+    <h2>Your pipeline as picked</h2>
+    <p class="mut">Changes as you choose models above. Sizes are published parameter counts where known; everything marked "on band" must run on the wearable or the phone in your pocket, in real time.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:end">
+      <div><div class="big"><span class="slab" id="params">–</span></div><div class="note">million parameters running live</div></div>
+      <div><div class="big" id="nlearn">–</div><div class="note">stages we train ourselves</div></div>
+    </div>
+    <div class="sum" id="sum"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Training in four steps, cheapest labels first</h2>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="in">
+    <h2>Labelled data exists for seeing, not for feeling</h2>
+    <p class="mut">Public datasets searched on 15 Dec 2026. Sizes are as the papers state them.</p>
+    <div class="wrap"><table class="stack">
+      <thead><tr><th>Dataset</th><th>What it is</th><th>Labels</th><th>Feeds stage</th><th>Access</th></tr></thead>
+      <tbody id="ds"></tbody>
+    </table></div>
+    <div class="gap">
+      <h3>The missing dataset</h3>
+      <p>No public dataset pairs a scene with a touch or vibration code and records what a person understood from it. That pairing is what teaches the encoders, and it is the thing nobody else has, 7Sense included. We make it ourselves.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Making our own dataset</h2>
+    <div class="cols" id="own"></div>
+    <p class="note">Recording people in public and testing with blind volunteers both need the IIT Delhi ethics committee's approval before they start. Faces and number plates get blurred at capture.</p>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- stages and model choices ----------------
+const STAGES=[
+ {id:'sense',n:'1 Sensors',does:'Captures colour and distance at head height, 30 times a second, plus head motion from an IMU so the map stays still when you turn your head.',inp:'Light',out:'Colour image + depth map + head motion',opts:[
+  {name:'Stereo colour camera + IMU',size:0,where:'band',why:'Two lenses give real depth outdoors in sunlight, where infrared depth sensors wash out. SANPO and SideGuide were recorded this way, so their data matches.',tag:'Recommended'},
+  {name:'Colour camera + time-of-flight depth',size:0,where:'band',why:'Exact depth indoors and at night; weaker in bright sun. This is what 7Sense uses.'},
+  {name:'Phone with LiDAR on a head strap',size:0,where:'phone',why:'Cheapest way to start testing and recording now (iPhone Pro). Depth only reaches about 5 m.'},
+  {name:'Colour camera only',size:0,where:'band',why:'Cheapest hardware, but every distance is a guess from one image. Risky for kerbs and drops.'}]},
+ {id:'depth',n:'2 Depth',does:'Turns the raw sensor into a clean distance for every pixel, filling holes and sharpening edges.',inp:'Stereo pair or sparse depth',out:'Dense depth map (metres)',opts:[
+  {name:'Distilled stereo network',size:5,where:'band',why:'Small student network trained to copy a big stereo model (CREStereo class) on SANPO and SideGuide stereo pairs. Size is our target, not a published number.',tag:'Recommended',learn:1},
+  {name:'Sensor depth + hole filling',size:0,where:'band',why:'No learning. Fine with a time-of-flight or LiDAR sensor.'},
+  {name:'Depth Anything V2 Small',size:24.8,where:'band',why:'One-camera depth, strong out of the box, but heavier and only relative scale unless fine-tuned.'}]},
+ {id:'detect',n:'3 Objects',does:'Finds and names things: person, dog, car, chair, stairs, pole, bin, open drain, rickshaw…',inp:'Colour image + depth',out:'Boxes with class and confidence',opts:[
+  {name:'YOLO11n, fine-tuned on our classes',size:2.6,where:'band',why:'Tiny and fast. Starts from public weights, then trained on SideGuide boxes plus our auto-labelled frames.',tag:'Recommended',learn:1},
+  {name:'YOLO-World-S (open vocabulary)',size:13,where:'band',why:'Can find classes it was never trained on by name, at about five times the size. Size approximate.'},
+  {name:'Grounding DINO + SAM 2 (teacher only)',size:0,where:'server',why:'Far too slow for the band. We use it on a server to auto-label training data for the small model.'}]},
+ {id:'ground',n:'4 Ground',does:'Marks where it is safe to step: footpath, road, stairs, kerbs, drops, tactile paving.',inp:'Colour image + depth',out:'Walkable-ground mask + drop-off edges',opts:[
+  {name:'SegFormer-B0, fine-tuned',size:3.7,where:'band',why:'Small segmentation model; SANPO panoptic labels and GuideTWSI paving masks train it.',tag:'Recommended',learn:1},
+  {name:'Depth rules only',size:0,where:'band',why:'Fit the ground plane; any step down of more than 15 cm is a drop. No training, but misses road vs footpath.'}]},
+ {id:'track',n:'5 Scene memory',does:'Follows each object over time, works out its speed and time to collision, and keeps a small map around you so things stay put when you turn your head.',inp:'Detections + depth + head motion',out:'Object list: class, position, speed, time to contact',opts:[
+  {name:'ByteTrack + IMU map',size:0,where:'band',why:'No learning, proven, cheap. Good enough for v1.',tag:'Recommended'},
+  {name:'Learned bird\'s-eye transformer',size:8,where:'band',why:'Later upgrade that predicts where things are heading. Size is our estimate.',learn:1}]},
+ {id:'priority',n:'6 Priority',does:'Decides what matters right now and what to stay quiet about. The most important stage for a good first impression: too many buzzes and words overwhelm people.',inp:'Object list + ground mask',out:'Top two items + whether to speak',opts:[
+  {name:'Rules: nearest in path, approaching first',size:0,where:'band',why:'What our v3 sound test already uses. Predictable, easy to explain.',tag:'Start here'},
+  {name:'Learned ranker (tiny transformer)',size:0.5,where:'band',why:'Copies the rules first, then improves from human test results with reinforcement learning: reward for correct answers, penalty for chatter, big penalty for a missed hazard.',tag:'Target',learn:1}]},
+ {id:'buzz',n:'7a Buzzers',does:'Eight vibration motors around the band. The side that buzzes is the direction; faster pulses mean nearer, like a parking sensor. Understood on day one.',inp:'Top items + all obstacles by direction',out:'8 motor strengths and pulse rates',opts:[
+  {name:'Fixed map + per-person tuning',size:0,where:'band',why:'Direction to motor, distance to pulse rate; strengths tuned once per person for how sensitive their skin is.',tag:'Recommended'},
+  {name:'Learned buzz encoder',size:0.1,where:'band',why:'Trained through a skin simulator, like Sound2Hap learns vibrations from human ratings. Only worth it once we have human data.',learn:1}]},
+ {id:'grid',n:'7b Touch picture',does:'A 10 × 10 touch grid on the forehead draws outlines and movement. Learned over weeks of practice, the "vision without eyes" layer.',inp:'Depth map + motion',out:'100 touch points, 4 strength levels',opts:[
+  {name:'Our shape + motion encoder',size:0.3,where:'band',why:'The encoder we built in October: keeps outlines readable and adds movement streaks. The network reads motion through 8 × 8 at 97%.',tag:'Recommended',learn:1},
+  {name:'Plain depth outline',size:0,where:'band',why:'No learning: nearer is stronger. Easiest to understand, loses motion.'},
+  {name:'Off',size:0,where:'band',why:'Buzzers and voice only. Cheaper band, no picture layer.'}]},
+ {id:'voice',n:'7c Voice',does:'Speaks the name of what matters, from its direction, through an open-ear earpiece: "Chair, left, near".',inp:'Top two items',out:'Spoken word + 3D-placed beep',opts:[
+  {name:'Word list + 3D sound',size:0,where:'band',why:'What scored 19 of 20 on your v2 test. Fast, works offline.',tag:'Recommended'},
+  {name:'Words only, no direction sound',size:0,where:'band',why:'Simpler; direction then comes only from the buzzers.'}]},
+ {id:'describe',n:'8 Describe on ask',does:'Optional. Press a button and ask "what\'s in front of me?" or "read that sign". Never speaks unless asked.',inp:'One colour frame + question',out:'A short spoken answer',opts:[
+  {name:'Small vision-language model + LoRA',size:2200,where:'phone',why:'A ~2B-parameter model (SmolVLM class) on the phone. LoRA fine-tuning on GuideDog, WalkVLM and EgoBlind teaches it blind-guidance answers cheaply. Not counted as live: runs only on request.',tag:'Recommended',learn:1,ondemand:1},
+  {name:'Cloud model',size:0,where:'cloud',why:'Best answers, needs internet and sends images off the device.',ondemand:1},
+  {name:'None',size:0,where:'band',why:'Keeps the product simple for v1.'}]},
+];
+let choice={};
+try{choice=JSON.parse(localStorage.getItem('nc_pipe')||'{}')}catch(e){}
+STAGES.forEach(s=>{if(!(choice[s.id]>=0&&choice[s.id]<s.opts.length))choice[s.id]=0});
+let sel='priority';
+const opt=id=>STAGES.find(s=>s.id===id).opts[choice[id]];
+
+function drawFlow(){
+  $('flow').innerHTML=STAGES.map((s,i)=>`${i?'<i aria-hidden="true">→</i>':''}<button data-s="${s.id}" aria-pressed="${s.id===sel}">${esc(s.n)}</button>`).join('');
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.v.split(' ').includes(sel)));
+  const s=STAGES.find(x=>x.id===sel);
+  $('detail').innerHTML=`<div style="display:grid;gap:12px;align-content:start"><h3>${esc(s.n)}</h3><p>${esc(s.does)}</p>
+   <div class="io"><b>Takes in</b><span>${esc(s.inp)}</span><b>Hands on</b><span>${esc(s.out)}</span></div></div>
+   <div class="pick" role="group" aria-label="Model choice">${s.opts.map((o,i)=>`<button data-o="${i}" aria-pressed="${choice[s.id]===i}"><span><b>${esc(o.name)}</b>${o.tag?` · <em>${esc(o.tag)}</em>`:''}</span><small>${o.size?esc(o.size>=1000?(o.size/1000)+' B':o.size+' M')+' params · ':''}runs on ${esc(o.where)}${o.learn?' · we train it':''}</small><small>${esc(o.why)}</small></button>`).join('')}</div>`;
+  drawSum();
+}
+function drawSum(){
+  let live=0,n=0;
+  $('sum').innerHTML=STAGES.map(s=>{const o=opt(s.id);if(!o.ondemand&&o.where!=='server')live+=o.size;if(o.learn)n++;return `<div><span class="note">${esc(s.n)}</span><b>${esc(o.name)}</b><span class="note">${esc(o.where)}${o.learn?' · trained by us':''}</span></div>`}).join('');
+  $('params').textContent=live?live.toFixed(1):'0';$('nlearn').textContent=n;
+}
+$('flow').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.s;drawFlow()};
+$('detail').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;choice[sel]=+b.dataset.o;try{localStorage.setItem('nc_pipe',JSON.stringify(choice))}catch(e){};drawFlow();lastMsg=''};
+
+// ---------------- simulation ----------------
+const CLS={
+ street:[['Person',.3,1.75,'#e8a23b',[-.6,.6]],['Dog',.35,.6,'#c97d4a',[-.9,.9]],['Car',1,1.5,'#5b8def',[-6,6]],['Bin',.3,1,'#7ccf8a',[0,0]],['Pole',.12,2.6,'#b9c2cc',[0,0]],['Rickshaw',.7,1.7,'#e6d25a',[-2.5,2.5]]],
+ indoor:[['Chair',.3,.9,'#e8a23b',[0,0]],['Table',.6,.75,'#c97d4a',[0,0]],['Person',.3,1.75,'#5b8def',[-.6,.6]],['Sofa',.9,.85,'#7ccf8a',[0,0]],['Stairs',1,.5,'#e66c6c',[0,0]],['Door',.5,2.1,'#b9c2cc',[0,0]]]};
+let scn='street',objs=[],T=0,running=true,speak=false,lastMsg='',lastSaid=0;
+const WALK=1.1,FOV=35*Math.PI/180;
+function spawn(far){
+  const c=CLS[scn][Math.floor(Math.random()*CLS[scn].length)];
+  const moving=c[4][1]>0&&Math.random()<.7;
+  let vx=0,vy=0;
+  if(moving){if(c[0]==='Car'||c[0]==='Rickshaw'){vx=(Math.random()<.5?-1:1)*(c[0]==='Car'?4:2);}else{vx=(Math.random()-.5)*.8;vy=-Math.random()*1.2}}
+  const y=far?9+Math.random()*7:1.5+Math.random()*12;
+  let x=(Math.random()-.5)*7;if(c[0]==='Car')x=vx>0?-7:7;
+  return {c:c[0],r:c[1],h:c[2],col:c[3],x,y,vx,vy,id:Math.random(),hist:[]};
+}
+function reset(){objs=[];for(let i=0;i<6;i++)objs.push(spawn(false))}
+function step(dt){
+  T+=dt;
+  objs.forEach(o=>{o.x+=o.vx*dt;o.y+=(o.vy-WALK)*dt;
+    // keep the walking path passable: objects ahead in your lane drift you around them (you step aside)
+    if(Math.abs(o.x)<.5+o.r&&o.y<1.2&&o.y>0&&!o.vx){o.x+=(o.x>=0?1:-1)*dt*1.2}
+  });
+  objs=objs.filter(o=>o.y>-1.5&&Math.abs(o.x)<9);
+  while(objs.length<6)objs.push(spawn(true));
+}
+function analyse(){
+  return objs.map(o=>{
+    const d=Math.hypot(o.x,o.y),b=Math.atan2(o.x,o.y);
+    const rvx=o.vx,rvy=o.vy-WALK,close=-(o.x*rvx+o.y*rvy)/Math.max(d,.01);
+    const ttc=close>.05?d/close:Infinity;
+    const inPath=Math.abs(o.x)<.6+o.r&&o.y>0;
+    const score=(o.y>0?1:0)*((inPath?1.5:.4)/Math.max(d,.5)+(ttc<6?2/ttc:0));
+    return {o,d,b,ttc,inPath,score,seen:o.y>.3&&Math.abs(b)<FOV};
+  });
+}
+const dirWord=b=>b<-.35?'left':b>.35?'right':'ahead';
+
+// --- camera view (stages 1-4) ---
+const cam=$('cam'),cx=cam.getContext('2d');
+function project(o,W,H){
+  const f=(W/2)/Math.tan(FOV),hz=H*.42,camH=1.6;
+  return {sx:W/2+f*o.x/o.y,base:hz+f*camH/o.y,top:hz+f*(camH-o.h)/o.y,w:f*2*o.r/o.y,hz};
+}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255,b=n&255;return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`}
+function drawScene(ctx,W,H,A,depthOnly){
+  const hz=H*.42;
+  if(depthOnly){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#000');g.addColorStop(1,'#151515');ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);}
+  else{const s=ctx.createLinearGradient(0,0,0,hz);s.addColorStop(0,scn==='street'?'#1d3550':'#2a2520');s.addColorStop(1,scn==='street'?'#3b5f80':'#4a4038');ctx.fillStyle=s;ctx.fillRect(0,0,W,hz);
+    const g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#3a3f45');g.addColorStop(1,'#20242a');ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);
+    ctx.fillStyle='rgba(255,216,74,.10)';ctx.beginPath();ctx.moveTo(W/2-4,hz);ctx.lineTo(W/2+4,hz);ctx.lineTo(W*.68,H);ctx.lineTo(W*.32,H);ctx.fill();}
+  A.filter(a=>a.o.y>.3).sort((p,q)=>q.o.y-p.o.y).forEach(a=>{
+    const p=project(a.o,W,H),near=Math.min(1,1.5/a.d);
+    ctx.fillStyle=depthOnly?`rgb(${255*near|0},${255*near|0},${255*near|0})`:shade(a.o.col,.45+.55*near);
+    const x=p.sx-p.w/2,w=Math.max(p.w,1),h=Math.max(p.base-p.top,1);
+    if(a.o.c==='Stairs'){for(let k=0;k<4;k++)ctx.fillRect(x+k*w*.05,p.top+k*h/4,w-k*w*.1,h/4-1)}
+    else{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,p.top,w,h,Math.min(w,h)*.25):ctx.rect(x,p.top,w,h);ctx.fill()}
+  });
+}
+function drawCam(A){
+  const W=cam.width,H=cam.height;drawScene(cx,W,H,A,false);
+  cx.font='600 13px Manrope,system-ui';cx.lineWidth=2;
+  A.filter(a=>a.seen).forEach(a=>{const p=project(a.o,W,H);const x=p.sx-p.w/2;
+    cx.strokeStyle=a.inPath?'#ff7a5c':'#ffd84a';cx.strokeRect(x,p.top,Math.max(p.w,4),p.base-p.top);
+    const t=`${a.o.c} ${a.d.toFixed(1)} m`;const tw=cx.measureText(t).width+8;cx.fillStyle=a.inPath?'#ff7a5c':'#ffd84a';
+    cx.fillRect(x,p.top-18,tw,17);cx.fillStyle='#101418';cx.fillText(t,x+4,p.top-5)});
+  if(opt('sense').name==='Colour camera only'){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,H-26,W,26);cx.fillStyle='#ffd84a';cx.fillText('Camera only: distances are estimates',10,H-9)}
+}
+
+// --- top view (stages 5-6) ---
+const map=$('map'),mx=map.getContext('2d');
+function drawMap(A){
+  const W=map.width,H=map.height,S=19,ox=W/2,oy=H-24;mx.fillStyle='#0b0f13';mx.fillRect(0,0,W,H);
+  mx.strokeStyle='#27303a';mx.lineWidth=1;for(let r=2;r<=14;r+=2){mx.beginPath();mx.arc(ox,oy,r*S,Math.PI,2*Math.PI);mx.stroke()}
+  mx.fillStyle='rgba(255,216,74,.12)';mx.fillRect(ox-.6*S,0,1.2*S,oy);
+  mx.strokeStyle='#3a4552';mx.beginPath();mx.moveTo(ox,oy);mx.lineTo(ox-Math.tan(FOV)*oy,0);mx.moveTo(ox,oy);mx.lineTo(ox+Math.tan(FOV)*oy,0);mx.stroke();
+  mx.font='600 12px Manrope,system-ui';
+  A.forEach(a=>{const o=a.o,x=ox+o.x*S,y=oy-o.y*S;
+    o.hist.push([x,y]);if(o.hist.length>30)o.hist.shift();
+    mx.strokeStyle='rgba(255,255,255,.18)';mx.beginPath();o.hist.forEach((p,i)=>i?mx.lineTo(p[0],p[1]):mx.moveTo(p[0],p[1]));mx.stroke();
+    mx.fillStyle=o.col;mx.beginPath();mx.arc(x,y,Math.max(o.r*S,4),0,7);mx.fill();
+    if(o.vx||o.vy){mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.moveTo(x,y);mx.lineTo(x+o.vx*S*.6,y-o.vy*S*.6);mx.stroke();mx.lineWidth=1}
+    mx.fillStyle='#e9edf1';mx.fillText(o.c+(a.ttc<6?` · ${a.ttc.toFixed(1)} s`:''),x+8,y-6)});
+  mx.fillStyle='#ffd84a';mx.beginPath();mx.moveTo(ox,oy-10);mx.lineTo(ox-8,oy+6);mx.lineTo(ox+8,oy+6);mx.fill();
+}
+
+// --- buzz ring (7a) ---
+const NS='http://www.w3.org/2000/svg',ring=$('ring');
+ring.innerHTML=`<rect width="300" height="220" fill="#0b0f13"/><ellipse cx="150" cy="120" rx="62" ry="74" fill="#2a3038"/><ellipse cx="150" cy="120" rx="70" ry="82" fill="none" stroke="#4a5562" stroke-width="8"/><path d="M140 40 L150 26 L160 40" fill="#2a3038"/><text x="150" y="18" fill="#9aa6b4" font-size="12" text-anchor="middle" font-family="Manrope,system-ui">front</text>`;
+const motors=[];for(let k=0;k<8;k++){const a=(k*45-90)*Math.PI/180;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',150+70*Math.cos(a));c.setAttribute('cy',120+82*Math.sin(a));c.setAttribute('r',11);c.setAttribute('fill','#3a4552');ring.append(c);motors.push({c,ang:k*45})}
+function drawRing(A){
+  motors.forEach(m=>{
+    let best=0;A.forEach(a=>{if(a.o.y<=-1)return;let deg=a.b*180/Math.PI,dd=Math.abs(((deg-m.ang+540)%360)-180);if(dd<=22.5){const v=Math.max(0,1-a.d/6);if(v>best)best=v}});
+    const rate=1+best*9,on=best>0&&(Math.sin(T*rate*Math.PI*2)>0);
+    m.c.setAttribute('fill',best>0?(on?`rgba(255,${Math.round(216-130*best)},74,${.35+.65*best})`:'#3a4552'):'#3a4552');
+    m.c.setAttribute('r',best>0&&on?11+5*best:11);
+  });
+}
+
+// --- forehead grid (7b) ---
+const grid=$('grid'),gx=grid.getContext('2d'),off=document.createElement('canvas');off.width=40;off.height=40;const ox2=off.getContext('2d');
+let prev=null;
+function drawGrid(A){
+  const mode=opt('grid').name;const W=grid.width,N=10,c=W/N;gx.fillStyle='#0b0f13';gx.fillRect(0,0,W,W);
+  if(mode==='Off'){gx.fillStyle='#9aa6b4';gx.font='600 15px Manrope,system-ui';gx.textAlign='center';gx.fillText('Touch picture off',W/2,W/2);gx.textAlign='start';return}
+  drawScene(ox2,40,40,A,true);
+  const d=ox2.getImageData(0,0,40,40).data,cur=new Float32Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let j=0;j<4;j++)for(let i=0;i<4;i++)s+=d[((y*4+j)*40+x*4+i)*4];cur[y*N+x]=s/16/255}
+  const lev=new Float32Array(N*N);
+  for(let k=0;k<N*N;k++){
+    let v=cur[k];
+    if(mode!=='Plain depth outline'&&prev){v=Math.max(v*.85,Math.min(1,Math.abs(cur[k]-prev[k])*6))}
+    lev[k]=v<.12?0:v<.3?1:v<.55?2:3;
+  }
+  prev=cur;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=lev[y*N+x];gx.beginPath();
+    if(v){const l=90+55*v;gx.fillStyle=`rgb(${l+20},${l+10},${Math.round(l*.5)})`;gx.arc((x+.5)*c,(y+.5)*c,c*.18+c*.08*v,0,7)}else{gx.fillStyle='#27303a';gx.arc((x+.5)*c,(y+.5)*c,c*.07,0,7)}gx.fill()}
+}
+
+// --- voice (7c) ---
+function drawVoice(A){
+  const top=A.filter(a=>a.o.y>.2&&a.d<9).sort((p,q)=>q.score-p.score).slice(0,2);
+  const v=opt('voice').name,withDir=v==='Word list + 3D sound';
+  const line=a=>`${a.o.c}${withDir?', '+dirWord(a.b):''}, ${a.d<3?'near':'far'}`;
+  const msg=top.map(line).join(' · then ');
+  if(msg.split(' · ')[0]!==lastMsg.split(' · ')[0]&&T-lastSaid>2.5){
+    lastMsg=msg;lastSaid=T;
+    $('voice').innerHTML=top.length?`<span>“${esc(top.map(line).join('.” “'))}.”</span><small>${top[0].inPath?'In your path':'Beside your path'}${top[0].ttc<6?` · contact in ${top[0].ttc.toFixed(1)} s`:''}</small>`:'<span>Quiet</span><small>Nothing within 9 m worth saying</small>';
+    if(speak&&top.length&&'speechSynthesis' in window){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(top.map(line).join('. ')))}catch(e){}}
+  }
+  $('rank').innerHTML=A.filter(a=>a.o.y>0).sort((p,q)=>q.score-p.score).slice(0,4).map((a,i)=>`<div><span>${i<2?'<b>':''}${esc(a.o.c)}${i<2?'</b>':''}</span><span class="bar"><i style="width:${Math.min(100,a.score*45)}%"></i></span><span class="note">${a.ttc<9?a.ttc.toFixed(1)+' s':a.d.toFixed(1)+' m'}</span></div>`).join('');
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running)step(dt);
+  const A=analyse();drawCam(A);drawMap(A);drawRing(A);drawGrid(A);drawVoice(A);
+  requestAnimationFrame(frame);
+}
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'Pause':'Play';$('play').setAttribute('aria-pressed',running)};
+document.querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>{scn=b.dataset.scn;document.querySelectorAll('[data-scn]').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();lastMsg=''});
+$('speak').onclick=()=>{speak=!speak;$('speak').textContent='Speak aloud: '+(speak?'on':'off');$('speak').setAttribute('aria-pressed',speak);lastMsg=''};
+
+// ---------------- training, datasets, own data ----------------
+const STEPS=[
+ ['Seeing models: start pretrained, fine-tune on walking data','Stages 2–4. No new labels needed at first.',['Depth student copies a big stereo model on SANPO and SideGuide stereo pairs (loss: L1 on log depth + edge smoothness).','YOLO11n fine-tuned on SideGuide boxes plus our classes (standard box + class loss).','SegFormer-B0 on SANPO panoptic + GuideTWSI paving masks (cross-entropy, extra weight on drop-offs and kerbs).','Auto-labels: Grounding DINO + SAM 2 run on a server label new frames; people check a 5% sample.']],
+ ['Free labels from geometry','Stages 5–6, and the targets for every encoder.',['From depth and tracking alone, every frame gets: direction sector, distance, speed, time to contact, drop-offs, walkable path.','This is how multi3d.py already works: no human labelling, unlimited data, exact answers.','The rule-based priority (nearest in path, approaching first) labels "what to say first" for the ranker to copy.']],
+ ['Encoders trained through a skin simulator','Stages 7a–7b. What we did in October, scaled up.',['A skin model blurs touch to what the forehead can feel (points ~15–20 mm apart, 4 strength levels, neighbouring motors masking each other).','A small "reader" network must recover object, direction, distance and motion from the felt pattern. Loss: cross-entropy on object and direction + L1 on log distance + time-to-contact error.','Readability loss keeps the picture shaped like the outline (so people, not only networks, can read it); energy loss keeps few points on; smoothness loss stops flicker.']],
+ ['People in the loop','Stages 6, 7 and 8. Where we pull ahead.',['Every test-page answer is a row: scene, code, what the person said, how fast. A "human reader model" learns to predict people\'s answers.','The encoders and the priority ranker are then tuned to make that human model right more often: reinforcement learning, reward = correct answer, penalty for extra words or buzzes, large penalty for a missed hazard.','Always re-test on fresh people: encoders tuned only against a learned stand-in can look good and then fail on real tests (Granley et al., retinal implants).','LoRA only for the optional describe model (stage 8): fine-tune a ~2B vision-language model on GuideDog, WalkVLM and EgoBlind answers. The small models are fully trained instead; they are too small to need LoRA.']]];
+$('steps').innerHTML=STEPS.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div><h3>${esc(s[0])}</h3><p class="mut">${esc(s[1])}</p><ul>${s[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('');
+
+const DS=[
+ ['SANPO','Google, 2023 / WACV 2025. People walking with stereo cameras at eye and chest height, plus IMU; 113k synthetic frames plus real sessions.','Dense depth, panoptic segmentation, camera pose','2, 4, 5','CC BY 4.0, via GitHub','https://google-research-datasets.github.io/sanpo_dataset'],
+ ['SideGuide','KAIST, IROS 2020. Sidewalks filmed for guiding impaired people; 492k images.','350k with boxes, 100k with masks, 180k stereo pairs with depth','2, 3, 4','Request form','https://ytaek-oh.github.io/sideguide'],
+ ['GuideTWSI','2026. Tactile paving: 22k real images, 15k synthetic, 2.5k robot frames.','Masks; boxes and depth in the synthetic part','4','Project page','https://arxiv.org/abs/2603.07060'],
+ ['mmWalk','2025. Simulated walks in CARLA: 62k frames, 559k panoramic images from walker, guide-dog and drone height.','RGB, depth, segmentation, IMU; 69k question-answer pairs','2, 4, 6, 8','Dataverse + GitHub','https://arxiv.org/abs/2510.11520'],
+ ['GuideDog','2025. 22k first-person street images from 46 countries.','Guidance descriptions for blind walkers (2k human-checked), 818 depth/object questions','6, 8','See paper','https://jun297.github.io/GuideDog/'],
+ ['WalkVLM','ICCV 2025. 12k walking video clips.','Short spoken-style reminders, i.e. when and what to tell a blind walker','6, 8','Project page','https://arxiv.org/abs/2412.20903'],
+ ['EgoBlind','2025. 1,329 first-person clips filmed by blind content creators.','5,311 real questions blind people asked, with answers','8','GitHub','https://arxiv.org/abs/2503.08221'],
+ ['Sound2Hap','2026. Not vision: 8,000 human ratings of 4,000 vibrations made from sounds.','How well each vibration matched its sound','7a (method to copy)','Hugging Face','https://arxiv.org/abs/2601.12245'],
+ ['NYU Depth v2, KITTI, Cityscapes','Classic indoor and street depth sets (from memory, not re-checked today).','Depth, segmentation','2, 4','Public','']];
+$('ds').innerHTML=DS.map(d=>`<tr><td>${d[5]?`<a href="${esc(d[5])}">${esc(d[0])}</a>`:esc(d[0])}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td>${esc(d[4])}</td></tr>`).join('');
+
+const OWN=[
+ ['1 · Simulated walks','Unlimited, perfectly labelled.',['Grow our renderer (scenes3d / multi3d) into full streets and rooms with moving people and vehicles.','Add Indian streets: rickshaws, cows, two-wheelers, open drains, hawkers, broken kerbs. None of the public sets has these.','Used first, for every encoder.']],
+ ['2 · Public data, re-labelled','Real images, our label format.',['Run teacher models (Grounding DINO, SAM 2, large depth model) on SANPO and SideGuide on a server.','Convert to our schema: object, position, speed, time to contact, walkable mask, drop-offs, top-two-to-say.','People check 5%; fix the teacher where it fails.']],
+ ['3 · Our own recordings','Delhi, head height.',['Phone with LiDAR on a head strap now; stereo camera later.','Walk set routes on campus and nearby streets, day and night, monsoon included.','Auto-label as in 2, blur faces and plates at capture.']],
+ ['4 · What people understood','The dataset nobody has.',['Every trial on our test pages: scene, code sent, answer, time.','Sighted volunteers first (blindfolded or screen), then blind volunteers through a partner organisation.','Trains the human reader model in step 4 of training, and is our evidence against 7Sense.']]];
+$('own').innerHTML=OWN.map(o=>`<div><h3>${esc(o[0])}</h3><p class="mut">${esc(o[1])}</p><ul>${o[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+reset();drawFlow();requestAnimationFrame(frame);
+}
+</script>
