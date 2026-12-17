@@ -1,0 +1,257 @@
+<title>Touch Shape Test</title>
+<meta name="claude:search" content="Neura-C first-try test of object identity through a forehead touch grid: six everyday objects shown on a 10 by 10 grid of dots, either as an enlarged still picture or as a moving point tracing the outline. Pick what the object is.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: same instrument panel as v2/v3; one looping touch-grid clip per trial, three answer rows beneath */
+:root {
+  --bg: #eef0ec; --panel: #f9faf7; --ink: #1d2320; --muted: #5d6862; --line: #d3d8d2;
+  --accent: #2f6f5e; --accent-ink: #ffffff; --skin: #2a2f2c; --dot-off: #4a524d; --good: #2f7d4a; --bad: #b0412e;
+  --display: "Fraunces", Georgia, serif; --body: "Public Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.stage { display: grid; place-items: center; gap: 10px; min-height: 120px; }
+canvas.big { width: min(240px, 64vw); aspect-ratio: 1; max-width: 100%; border-radius: 8px; background: var(--skin); }
+.speaker { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.answers { display: grid; gap: 14px; }
+.answers > div { display: grid; gap: 6px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; }
+button { font: inherit; cursor: pointer; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 9px 11px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .5; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; justify-self: start; padding-inline: 20px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 0.8rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 10px; box-sizing: border-box; }
+ul.how { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Neura-C · first try, no practice · version 5 · what is it?</div>
+    <h1>Can you tell what it is by touch?</h1>
+    <p class="muted">Each object is sent to the 10 × 10 forehead grid, blurred to what skin can feel, and enlarged to fill it. Distance and movement are left out here, because the last test showed those already work. You only say what the object is. No practice, no feedback until the end.</p>
+  </header>
+
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+
+  <section class="panel" id="intro">
+    <h2>The two codes</h2>
+    <ul class="how">
+      <li><b>Still picture.</b> The object's outline pressed on all at once, as large as the grid allows.</li>
+      <li><b>Traced outline.</b> One point travels around the object's outline, like a finger drawing it on your forehead, and repeats.</li>
+    </ul>
+    <p class="muted">The objects: Person, Dog, Car, Stairs, Chair, Door. 18 per code, about 4 minutes, codes in random order. A screen stands in for skin, so read the result as which code is clearer, not as a skin score.</p>
+    <button class="primary" id="start">Start</button>
+  </section>
+
+  <section class="panel" id="blockIntro" hidden>
+    <div class="eyebrow" id="blockLabel"></div>
+    <h2 id="blockTitle"></h2>
+    <p id="blockText"></p>
+    <button class="primary" id="blockGo">Start these 18</button>
+  </section>
+
+  <section class="panel" id="trialPanel" hidden>
+    <div class="meta"><span id="trialCode"></span><span id="trialCount"></span></div>
+    <div class="stage"><canvas class="big" id="grid" width="320" height="320" aria-label="Touch grid"></canvas></div>
+    <div class="answers"><div><span class="label">What is it</span><div class="choices" id="what"></div></div></div>
+    <button class="primary" id="submit" disabled>Next</button>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <h2>Your first-try scores</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Code</th><th>Right (chance 17%)</th><th>Median time</th><th>Most confused</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table></div>
+    <p class="muted" id="saveMsg"></p>
+    <textarea id="summary" readonly aria-label="Summary"></textarea>
+    <div class="row"><button id="copy">Copy summary</button><span class="muted" id="copyMsg"></span></div>
+  </section>
+</div>
+
+<script>
+{
+const N_PER = 18, VERSION = 5, N = 10, R = 100, LOOP = 2600, TRAIL = 380;
+const NAMES = ["Person", "Dog", "Car", "Stairs", "Chair", "Door"];
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let order, blockIdx, trials, t, startTime, blocks = [], db = null, userId = "local", cur = -1, anim = 0;
+
+// Each object: strokes (polylines, traced in this order) and dots (filled circles), on a 100 x 100 canvas
+const C = (cx, cy, r, n = 14) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.sin(2 * Math.PI * i / n), cy - r * Math.cos(2 * Math.PI * i / n)]);
+const SHAPES = [
+  { strokes: [C(50, 15, 9), [[50, 24], [50, 60]], [[28, 38], [50, 32], [72, 38]], [[38, 94], [50, 60], [62, 94]]] },                       // person
+  { strokes: [[[12, 30], [22, 48], [74, 48]], [[26, 48], [24, 88]], [[38, 48], [38, 88]], [[62, 48], [62, 88]], [[72, 48], [76, 88]], [[74, 48], [82, 26]], C(86, 22, 7)] }, // dog
+  { strokes: [[[6, 72], [6, 54], [26, 50], [36, 30], [66, 30], [78, 50], [94, 54], [94, 72], [6, 72]], C(27, 76, 8), C(73, 76, 8)] },        // car
+  { strokes: [[[6, 94], [6, 76], [28, 76], [28, 58], [50, 58], [50, 40], [72, 40], [72, 22], [94, 22]]] },                                  // stairs
+  { strokes: [[[30, 6], [30, 58], [72, 58]], [[30, 58], [30, 94]], [[72, 58], [72, 94]]] },                                               // chair (side)
+  { strokes: [[[28, 96], [28, 6], [72, 6], [72, 96]], C(63, 52, 3, 6)] },                                                                  // door
+];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+const pct = (k, n) => n ? Math.round(100 * k / n) : 0;
+
+// A trial's own copy of the shape: random mirror, small shift and scale, so no two look identical
+function variant(k) {
+  const flip = k !== 0 && k !== 5 && Math.random() < .5, s = .9 + Math.random() * .12, dx = (Math.random() - .5) * 8, dy = (Math.random() - .5) * 6;
+  const tf = ([x, y]) => [50 + ((flip ? 100 - x : x) - 50) * s + dx, 50 + (y - 50) * s + dy];
+  return SHAPES[k].strokes.map((pl) => pl.map(tf));
+}
+// Path length parametrisation for tracing
+function pathOf(strokes) {
+  const segs = []; let L = 0;
+  strokes.forEach((pl) => { for (let i = 1; i < pl.length; i++) { const a = pl[i - 1], b = pl[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, l, s: L }); L += l; } L += 18; }); // small pause between strokes
+  return { segs, L };
+}
+function at(path, d) {
+  d = ((d % path.L) + path.L) % path.L;
+  for (const g of path.segs) if (d >= g.s && d <= g.s + g.l) { const u = (d - g.s) / g.l; return [g.a[0] + (g.b[0] - g.a[0]) * u, g.a[1] + (g.b[1] - g.a[1]) * u]; }
+  return null; // in a pause between strokes
+}
+const off = document.createElement("canvas"); off.width = off.height = R; const ox = off.getContext("2d", { willReadFrequently: true });
+function toGrid() {
+  const d = ox.getImageData(0, 0, R, R).data, acc = new Float32Array(N * N), s = R / N;
+  for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) acc[Math.floor(y / s) * N + Math.floor(x / s)] += d[(y * R + x) * 4] / 255 / (s * s);
+  const out = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0, w = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= N || xx >= N) continue; const k = dx || dy ? .12 : 1; v += acc[yy * N + xx] * k; w += k; }
+    out[y * N + x] = v / w;
+  }
+  return Array.from(out, (v) => v < .1 ? 0 : v < .28 ? 1 : v < .5 ? 2 : 3);
+}
+function picture(strokes) {
+  ox.fillStyle = "#000"; ox.fillRect(0, 0, R, R); ox.strokeStyle = "#fff"; ox.lineWidth = 13; ox.lineCap = ox.lineJoin = "round";
+  strokes.forEach((pl) => { ox.beginPath(); pl.forEach(([x, y], i) => i ? ox.lineTo(x, y) : ox.moveTo(x, y)); ox.stroke(); });
+  return toGrid();
+}
+function traceFrame(path, ms) {
+  ox.fillStyle = "#000"; ox.fillRect(0, 0, R, R);
+  const speed = path.L / LOOP;
+  for (let k = 6; k >= 0; k--) {
+    const p = at(path, (ms - k * TRAIL / 6) * speed); if (!p) continue;
+    ox.fillStyle = `rgba(255,255,255,${k ? .5 * (1 - k / 7) : 1})`; ox.beginPath(); ox.arc(p[0], p[1], 8, 0, 7); ox.fill();
+  }
+  return toGrid();
+}
+function drawGrid(lev) {
+  const canvas = $("grid"), ctx = canvas.getContext("2d"), w = canvas.width, c = w / N;
+  ctx.fillStyle = css("--skin"); ctx.fillRect(0, 0, w, w);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = lev[y * N + x] / 3, cx = (x + .5) * c, cy = (y + .5) * c;
+    ctx.beginPath();
+    if (v > 0) { const l = Math.round(90 + 165 * v); ctx.fillStyle = `rgb(${l},${l},${l})`; ctx.arc(cx, cy, c * .42, 0, 7); }
+    else { ctx.fillStyle = css("--dot-off"); ctx.arc(cx, cy, c * .1, 0, 7); }
+    ctx.fill();
+  }
+}
+function play(tr, code) {
+  cancelAnimationFrame(anim);
+  if (code === "still") { drawGrid(picture(tr.strokes)); return; }
+  const path = pathOf(tr.strokes), t0 = performance.now(), cache = new Map();
+  const loop = (now) => {
+    const ms = Math.max(0, now - t0) % (LOOP + 500), key = Math.floor(ms / 33);
+    if (!cache.has(key)) cache.set(key, ms > LOOP ? new Array(N * N).fill(0) : traceFrame(path, ms));
+    drawGrid(cache.get(key)); anim = requestAnimationFrame(loop);
+  };
+  anim = requestAnimationFrame(loop);
+}
+
+// ---------- flow ----------
+function show(id) { ["intro", "blockIntro", "trialPanel", "resultPanel"].forEach((p) => ($(p).hidden = p !== id)); }
+function setProgress() { $("progress").style.width = (100 * (blockIdx * N_PER + t) / (2 * N_PER)) + "%"; }
+const CODES = [
+  { key: "still", name: "Still picture", text: "The outline pressed on all at once, as large as the grid allows." },
+  { key: "trace", name: "Traced outline", text: "One point travels around the outline and repeats, like a finger drawing the object. Watch a full loop before answering." },
+];
+function start() { order = shuffle([0, 1]); blockIdx = 0; blocks = []; showBlock(); }
+function showBlock() {
+  const code = CODES[order[blockIdx]];
+  $("blockLabel").textContent = `Part ${blockIdx + 1} of 2`;
+  $("blockTitle").textContent = code.name; $("blockText").textContent = code.text;
+  blocks[blockIdx] = { code: code.key, answers: [] }; t = 0;
+  trials = shuffle([0, 1, 2, 3, 4, 5].flatMap((k) => [k, k, k])).map((k) => ({ k, strokes: variant(k) }));
+  show("blockIntro"); setProgress();
+}
+function showTrial() {
+  show("trialPanel");
+  const code = CODES[order[blockIdx]], tr = trials[t];
+  $("trialCode").textContent = code.name; $("trialCount").textContent = `${t + 1} of ${N_PER}`;
+  cur = -1; const el = $("what"); el.innerHTML = "";
+  NAMES.forEach((name, i) => {
+    const b = document.createElement("button"); b.textContent = name; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { [...el.children].forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); cur = i; $("submit").disabled = false; };
+    el.append(b);
+  });
+  $("submit").disabled = true;
+  play(tr, code.key); startTime = performance.now(); setProgress();
+}
+function submit() {
+  const tr = trials[t];
+  blocks[blockIdx].answers.push({ truth: tr.k, said: cur, ms: Math.round(performance.now() - startTime) });
+  t++;
+  if (t < N_PER) return showTrial();
+  cancelAnimationFrame(anim); blockIdx++;
+  if (blockIdx < 2) return showBlock();
+  finish();
+}
+async function finish() {
+  $("progress").style.width = "100%"; show("resultPanel");
+  const body = $("resultBody"); body.innerHTML = "";
+  const lines = [`Neura-C touch shape test v${VERSION}, ${new Date().toLocaleDateString("en-CA")}`];
+  const out = { ts: Date.now(), version: VERSION, user: userId, blocks: [] };
+  blocks.forEach((b) => {
+    const a = b.answers, n = a.length, ok = a.filter((x) => x.truth === x.said).length, med = median(a.map((x) => x.ms));
+    const conf = {}; a.filter((x) => x.truth !== x.said).forEach((x) => { const k = `${NAMES[x.truth]} as ${NAMES[x.said]}`; conf[k] = (conf[k] || 0) + 1; });
+    const top = Object.entries(conf).sort((p, q) => q[1] - p[1])[0];
+    const name = CODES.find((c) => c.key === b.code).name, tr = document.createElement("tr");
+    [name, `${pct(ok, n)}% (${ok}/${n})`, `${(med / 1000).toFixed(1)} s`, top ? `${top[0]} (${top[1]}×)` : "none"].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
+    body.append(tr);
+    const ans = a.map((x) => `${x.truth}>${x.said}`).join(" ");
+    lines.push(`${b.code}: right ${ok}/${n}, median ${(med / 1000).toFixed(1)} s`, "  answers (truth>said; 0 Person 1 Dog 2 Car 3 Stairs 4 Chair 5 Door): " + ans);
+    out.blocks.push({ code: b.code, n, right: ok, med, answers: ans });
+  });
+  $("summary").value = lines.join("\n");
+  $("saveMsg").textContent = "Saving…";
+  if (!db) { $("saveMsg").textContent = "Saved in this page only. Copy the summary into the thread."; return; }
+  try { await db.collection("firsttry_shape").doc(String(out.ts)).set(out); $("saveMsg").textContent = "Saved. Claude can read it, so there's nothing to paste."; }
+  catch (e) { $("saveMsg").textContent = "Could not save online. Copy the summary into the thread."; }
+}
+async function connect() {
+  try { const user = await window.claude?.use?.("user"); if (user) userId = (await user.id()) || "local"; db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+}
+$("start").onclick = start; $("blockGo").onclick = showTrial; $("submit").onclick = submit;
+$("copy").onclick = () => {
+  navigator.clipboard.writeText($("summary").value).then(() => ($("copyMsg").textContent = "Copied"),
+    () => { $("summary").select(); $("copyMsg").textContent = "Text selected; copy it with your keyboard"; });
+};
+window.__nc = { variant, picture, pathOf, traceFrame };
+connect();
+}
+</script>
