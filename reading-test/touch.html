@@ -1,0 +1,294 @@
+<title>Touch Code First-Try Test</title>
+<meta name="claude:search" content="Neura-C first-try test of a forehead touch-grid code: short looping clips of an object moving in front of you, shown as a 10 by 10 grid of dots, old whole-scene depth code versus a new object-only looming code. Answer shape, movement and side.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: same instrument panel as v2/v3; one looping touch-grid clip per trial, three answer rows beneath */
+:root {
+  --bg: #eef0ec; --panel: #f9faf7; --ink: #1d2320; --muted: #5d6862; --line: #d3d8d2;
+  --accent: #2f6f5e; --accent-ink: #ffffff; --skin: #2a2f2c; --dot-off: #4a524d; --good: #2f7d4a; --bad: #b0412e;
+  --display: "Fraunces", Georgia, serif; --body: "Public Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --panel: #1c211e; --ink: #e6ebe7; --muted: #9aa59f; --line: #2f3632;
+  --accent: #6fbfa5; --accent-ink: #0f1412; --skin: #0d100e; --dot-off: #39403b; --good: #6cc48a; --bad: #e58a74; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.stage { display: grid; place-items: center; gap: 10px; min-height: 120px; }
+canvas.big { width: min(240px, 64vw); aspect-ratio: 1; max-width: 100%; border-radius: 8px; background: var(--skin); }
+.speaker { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.answers { display: grid; gap: 14px; }
+.answers > div { display: grid; gap: 6px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; }
+button { font: inherit; cursor: pointer; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 9px 11px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .5; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; justify-self: start; padding-inline: 20px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 0.8rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 10px; box-sizing: border-box; }
+ul.how { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Neura-C · first try, no practice · version 4 · touch code</div>
+    <h1>Can you read the touch picture the first time?</h1>
+    <p class="muted">Each clip is 3 seconds of what a head-height camera sees, sent to a 10 × 10 grid on the forehead and blurred to what skin can feel. One object is in front of you. Say its shape, how it moves and which side it is on. There are two codes; no practice and no feedback until the end.</p>
+  </header>
+
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+
+  <section class="panel" id="intro">
+    <h2>The two codes</h2>
+    <ul class="how">
+      <li><b>Old code.</b> The whole scene, like a depth photo: ground, background and the object, brighter where things are nearer. This is what our earlier dot tests used, and what a pin-grid headset draws.</li>
+      <li><b>New code.</b> Only the object, cut out from everything else, at its true place and size. Coming nearer, it grows; crossing, it slides.</li>
+    </ul>
+    <p class="muted">16 clips per code, about 5 minutes. The order of the codes is random. A screen stands in for skin here, so treat the result as a comparison of the two codes, not a skin score.</p>
+    <div class="row"><span class="label">Shapes</span><span class="muted">Tall and thin (a person or pole) · Wide (a car or bench) · Steps · Small and low (a dog or bin)</span></div>
+    <button class="primary" id="start">Start</button>
+  </section>
+
+  <section class="panel" id="blockIntro" hidden>
+    <div class="eyebrow" id="blockLabel"></div>
+    <h2 id="blockTitle"></h2>
+    <p id="blockText"></p>
+    <button class="primary" id="blockGo">Start these 16</button>
+  </section>
+
+  <section class="panel" id="trialPanel" hidden>
+    <div class="meta"><span id="trialCode"></span><span id="trialCount"></span></div>
+    <div class="stage"><canvas class="big" id="grid" width="320" height="320" aria-label="Touch grid clip"></canvas></div>
+    <div class="answers">
+      <div><span class="label">Shape</span><div class="choices" id="shape"></div></div>
+      <div><span class="label">Movement</span><div class="choices" id="move"></div></div>
+      <div><span class="label">Side (at the end)</span><div class="choices" id="side"></div></div>
+    </div>
+    <button class="primary" id="submit" disabled>Next</button>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <h2>Your first-try scores</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Code</th><th>Shape (chance 25%)</th><th>Movement (20%)</th><th>Side (33%)</th><th>All three</th><th>Median time</th></tr></thead>
+      <tbody id="resultBody"></tbody>
+    </table></div>
+    <p class="muted" id="saveMsg"></p>
+    <textarea id="summary" readonly aria-label="Summary"></textarea>
+    <div class="row"><button id="copy">Copy summary</button><span class="muted" id="copyMsg"></span></div>
+  </section>
+</div>
+
+<script>
+{
+const N_PER = 16, VERSION = 4, N = 10, SS = 4, FPS = 15, DUR = 3;
+const SHAPES = ["Tall and thin", "Wide", "Steps", "Small and low"];
+const MOVES = ["Coming at you", "Going away", "Crossing to the left", "Crossing to the right", "Standing still"];
+const SIDES = ["Left", "Ahead", "Right"];
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const CAM = 1.6, F = (N / 2) / Math.tan(35 * Math.PI / 180);   // cells per unit at depth 1
+let order, blockIdx, trials, t, startTime, blocks = [], db = null, userId = "local", cur = {}, anim = 0, clip = null;
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+const pct = (k, n) => n ? Math.round(100 * k / n) : 0;
+
+// Object silhouettes: rectangles [x0, x1, y0, y1] in metres (x across, y up from the ground), centred on x = 0
+function parts(shape) {
+  if (shape === 0) return [[-.25, .25, 0, 1.75]];
+  if (shape === 1) return [[-.95, .95, 0, 1.0], [-.6, .6, 1.0, 1.45]];
+  if (shape === 2) return [0, 1, 2, 3].map((k) => [-.9 + .45 * k, -.45 + .45 * k, 0, .35 * (k + 1)]);
+  return [[-.3, .3, 0, .55]];
+}
+// Where the object is at time s (0..1) for a trial
+function pose(tr, s) {
+  const e = s * s * (3 - 2 * s);
+  switch (tr.move) {
+    case 0: return { x: tr.lat, z: 8 - 6 * e };
+    case 1: return { x: tr.lat, z: 2 + 6 * e };
+    default: return { x: tr.lat, z: tr.z };
+  }
+}
+// Make a trial with a consistent end side
+function makeTrial(shape, move) {
+  const tr = { shape, move, z: 3.2 + Math.random() * 1.2, clutter: [ (Math.random() < .5 ? -1 : 1) * (2.2 + Math.random()), 6 + Math.random() * 3 ] };
+  if (move === 2) tr.side = 0; else if (move === 3) tr.side = 2; else tr.side = Math.floor(Math.random() * 3);
+  tr.lat = [-.95, 0, .95][tr.side];
+  if (move === 4) tr.lat = [-1.25, 0, 1.25][tr.side];
+  if (move === 1) tr.lat = [-1.3, 0, 1.3][tr.side];
+  return tr;
+}
+function poseX(tr, s) {
+  const e = s * s * (3 - 2 * s);
+  if (tr.move === 2) return 2.6 - 4.4 * e;
+  if (tr.move === 3) return -2.6 + 4.4 * e;
+  return tr.lat;
+}
+// Render one frame to a 10x10 grid of levels 0..3
+function frame(tr, s, code) {
+  const z = pose(tr, s).z, x = poseX(tr, s), R = N * SS, acc = new Float32Array(N * N);
+  const rects = parts(tr.shape).map(([a, b, c, d]) => ({ x0: x + a, x1: x + b, y0: c, y1: d, z }));
+  const clut = code === "old" ? [{ x0: tr.clutter[0] - .15, x1: tr.clutter[0] + .15, y0: 0, y1: 2.6, z: tr.clutter[1] }, { x0: -20, x1: 20, y0: 0, y1: 3, z: 12 }] : [];
+  const all = rects.map((r) => ({ ...r, obj: 1 })).concat(clut.map((r) => ({ ...r, obj: 0 })));
+  for (let py = 0; py < R; py++) for (let px = 0; px < R; px++) {
+    const u = (px + .5) / SS - N / 2, v = (py + .5) / SS - N / 2;   // cells from centre; v down
+    let best = Infinity, hitObj = 0;
+    for (const r of all) {
+      const X = u * r.z / F, Y = CAM - v * r.z / F;
+      if (X >= r.x0 && X <= r.x1 && Y >= r.y0 && Y <= r.y1 && r.z < best) { best = r.z; hitObj = r.obj; }
+    }
+    let val = 0;
+    if (code === "new") val = hitObj && best < Infinity ? 1 : 0;
+    else {
+      if (best === Infinity && v > 0) best = CAM * F / v;             // the ground
+      if (best < Infinity) val = Math.min(1, 1.5 / best);
+    }
+    acc[Math.floor(py / SS) * N + Math.floor(px / SS)] += val / (SS * SS);
+  }
+  // skin blur: each point spreads a little to its neighbours
+  const out = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let s2 = 0, w = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= N || xx >= N) continue;
+      const k = dx || dy ? .12 : 1; s2 += acc[yy * N + xx] * k; w += k;
+    }
+    out[y * N + x] = s2 / w;
+  }
+  return Array.from(out, (v) => code === "new" ? (v < .1 ? 0 : v < .3 ? 1 : v < .55 ? 2 : 3) : Math.min(3, Math.round(v * 3)));
+}
+function makeClip(tr, code) { const n = FPS * DUR; return Array.from({ length: n }, (_, i) => frame(tr, i / (n - 1), code)); }
+
+function drawGrid(canvas, lev) {
+  const ctx = canvas.getContext("2d"), w = canvas.width, c = w / N;
+  ctx.fillStyle = css("--skin"); ctx.fillRect(0, 0, w, w);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = lev[y * N + x] / 3, cx = (x + .5) * c, cy = (y + .5) * c;
+    ctx.beginPath();
+    if (v > 0) { const l = Math.round(90 + 165 * v); ctx.fillStyle = `rgb(${l},${l},${l})`; ctx.arc(cx, cy, c * .42, 0, 7); }
+    else { ctx.fillStyle = css("--dot-off"); ctx.arc(cx, cy, c * .1, 0, 7); }
+    ctx.fill();
+  }
+}
+function play() {
+  cancelAnimationFrame(anim); const t0 = performance.now(), n = clip.length, hold = 600;
+  const loop = (now) => {
+    const ms = Math.max(0, now - t0) % (DUR * 1000 + hold), i = Math.min(n - 1, Math.floor(ms / 1000 * FPS));
+    drawGrid($("grid"), clip[i]); anim = requestAnimationFrame(loop);
+  };
+  anim = requestAnimationFrame(loop);
+}
+
+// ---------- flow ----------
+function show(id) { ["intro", "blockIntro", "trialPanel", "resultPanel"].forEach((p) => ($(p).hidden = p !== id)); }
+function setProgress() { $("progress").style.width = (100 * (blockIdx * N_PER + t) / (2 * N_PER)) + "%"; }
+const CODES = [
+  { key: "old", name: "Old code", text: "The whole scene: ground, background and the object, brighter where nearer. The clip loops until you answer." },
+  { key: "new", name: "New code", text: "Only the object, at its true place and size. Coming nearer, it grows; crossing, it slides. The clip loops until you answer." },
+];
+function trialSet() {
+  // 16 trials: every shape 4 times, movements balanced as far as they go
+  const mv = shuffle([0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, Math.floor(Math.random() * 5)]);
+  const sh = shuffle([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+  return sh.map((s, i) => makeTrial(s, mv[i]));
+}
+function start() { order = shuffle([0, 1]); blockIdx = 0; blocks = []; showBlock(); }
+function showBlock() {
+  const code = CODES[order[blockIdx]];
+  $("blockLabel").textContent = `Part ${blockIdx + 1} of 2`;
+  $("blockTitle").textContent = code.name; $("blockText").textContent = code.text;
+  blocks[blockIdx] = { code: code.key, answers: [] }; t = 0; trials = trialSet();
+  show("blockIntro"); setProgress();
+}
+function buttons(el, names, key) {
+  el.innerHTML = "";
+  names.forEach((name, i) => {
+    const b = document.createElement("button"); b.textContent = name; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { [...el.children].forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); cur[key] = i; $("submit").disabled = !(cur.shape >= 0 && cur.move >= 0 && cur.side >= 0); };
+    el.append(b);
+  });
+}
+function showTrial() {
+  show("trialPanel");
+  const code = CODES[order[blockIdx]], tr = trials[t];
+  $("trialCode").textContent = code.name; $("trialCount").textContent = `${t + 1} of ${N_PER}`;
+  cur = { shape: -1, move: -1, side: -1 };
+  buttons($("shape"), SHAPES, "shape"); buttons($("move"), MOVES, "move"); buttons($("side"), SIDES, "side");
+  $("submit").disabled = true;
+  clip = makeClip(tr, code.key); play();
+  startTime = performance.now(); setProgress();
+}
+function submit() {
+  const tr = trials[t], truth = [tr.shape, tr.move, tr.side], said = [cur.shape, cur.move, cur.side];
+  blocks[blockIdx].answers.push({ truth, said, ok: truth.map((v, j) => v === said[j]), ms: Math.round(performance.now() - startTime) });
+  t++;
+  if (t < N_PER) return showTrial();
+  cancelAnimationFrame(anim); blockIdx++;
+  if (blockIdx < 2) return showBlock();
+  finish();
+}
+function score(b) {
+  const a = b.answers, n = a.length, k = (j) => a.filter((x) => x.ok[j]).length;
+  return { n, shape: k(0), move: k(1), side: k(2), all: a.filter((x) => x.ok.every(Boolean)).length, med: median(a.map((x) => x.ms)) };
+}
+async function finish() {
+  $("progress").style.width = "100%"; show("resultPanel");
+  const body = $("resultBody"); body.innerHTML = "";
+  const lines = [`Neura-C touch code first-try test v${VERSION}, ${new Date().toLocaleDateString("en-CA")}`];
+  const out = { ts: Date.now(), version: VERSION, user: userId, blocks: [] };
+  blocks.forEach((b) => {
+    const s = score(b), name = CODES.find((c) => c.key === b.code).name, tr = document.createElement("tr");
+    [name, `${pct(s.shape, s.n)}% (${s.shape}/${s.n})`, `${pct(s.move, s.n)}%`, `${pct(s.side, s.n)}%`, `${pct(s.all, s.n)}%`, `${(s.med / 1000).toFixed(1)} s`]
+      .forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
+    body.append(tr);
+    const ans = b.answers.map((x) => `${x.truth.join(".")}>${x.said.join(".")}`).join(" ");
+    lines.push(`${b.code}: shape ${s.shape}/${s.n}, movement ${s.move}/${s.n}, side ${s.side}/${s.n}, all three ${s.all}/${s.n}, median ${(s.med / 1000).toFixed(1)} s`);
+    lines.push("  answers (truth>said as shape.movement.side): " + ans);
+    out.blocks.push({ code: b.code, ...s, answers: ans });
+  });
+  $("summary").value = lines.join("\n");
+  $("saveMsg").textContent = "Saving…";
+  if (!db) { $("saveMsg").textContent = "Saved in this page only. Copy the summary into the thread."; return; }
+  try { await db.collection("firsttry_touch").doc(String(out.ts)).set(out); $("saveMsg").textContent = "Saved. Claude can read it, so there's nothing to paste."; }
+  catch (e) { $("saveMsg").textContent = "Could not save online. Copy the summary into the thread."; }
+}
+async function connect() {
+  try {
+    const user = await window.claude?.use?.("user");
+    if (user) userId = (await user.id()) || "local";
+    db = await window.claude?.use?.("db");
+  } catch (e) { db = null; }
+}
+$("start").onclick = start;
+$("blockGo").onclick = showTrial;
+$("submit").onclick = submit;
+$("copy").onclick = () => {
+  navigator.clipboard.writeText($("summary").value).then(() => ($("copyMsg").textContent = "Copied"),
+    () => { $("summary").select(); $("copyMsg").textContent = "Text selected; copy it with your keyboard"; });
+};
+window.__nc = { makeTrial, makeClip };
+connect();
+}
+</script>
