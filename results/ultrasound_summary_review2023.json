@@ -1,0 +1,297 @@
+{
+ "propset": "review2023",
+ "t_on_s": 0.01,
+ "frame_hz": 5.0,
+ "per_freq": [
+  {
+   "f_mhz": 3.0,
+   "fwhm_mm": 1.0638888888888889,
+   "fwhm_deg": 3.6685823754789273,
+   "gain_wcm2_per_w": 22.452756881713867,
+   "elements": 772,
+   "sidelobe_max": 0.014668944291770458,
+   "dT_per_w": {
+    "lens": 12.62682049647103,
+    "lid": 12.68658642157761,
+    "cornea": 14.747327908425023,
+    "retina_still": 41.26302636941428,
+    "retina_scanned": 13.74072359720171
+   },
+   "spots_in_6mm_field": 24.98042573844756,
+   "scenarios": {
+    "high": {
+     "threshold_wcm2": 382.5,
+     "pressure_mpa": 3.4656168282139905,
+     "mi_insitu": 2.0008748086774446,
+     "peak_power_w": 17.035769906345816,
+     "px_per_s_heat": 0.3980383317975454,
+     "px_per_s_front": 0.3980383317975454,
+     "px_per_s_retina": 0.42719742942331673,
+     "px_per_s_single_focus": 0.3980383317975454,
+     "px_per_frame": 0.07960766635950908,
+     "px_per_frame_single_focus": 0.07960766635950908,
+     "limiting": "front of eye"
+    },
+    "mid": {
+     "threshold_wcm2": 37.5,
+     "pressure_mpa": 1.0851267207105353,
+     "mi_insitu": 0.6264982043070835,
+     "peak_power_w": 1.670173520229982,
+     "px_per_s_heat": 4.059990984334963,
+     "px_per_s_front": 4.059990984334963,
+     "px_per_s_retina": 4.357413780117831,
+     "px_per_s_single_focus": 4.059990984334963,
+     "px_per_frame": 0.8119981968669926,
+     "px_per_frame_single_focus": 0.8119981968669926,
+     "limiting": "front of eye"
+    },
+    "low": {
+     "threshold_wcm2": 1.5,
+     "pressure_mpa": 0.21702534414210706,
+     "mi_insitu": 0.12529964086141668,
+     "peak_power_w": 0.06680694080919927,
+     "px_per_s_heat": 101.49977460837408,
+     "px_per_s_front": 101.49977460837408,
+     "px_per_s_retina": 108.93534450294578,
+     "px_per_s_single_focus": 100.0,
+     "px_per_frame": 20.299954921674818,
+     "px_per_frame_single_focus": 20.0,
+     "limiting": "front of eye"
+    }
+   },
+   "pixels_per_frame_mid": 0.8119981968669926
+  },
+  {
+   "f_mhz": 4.5,
+   "fwhm_mm": 0.7092592592592593,
+   "fwhm_deg": 2.4457215836526185,
+   "gain_wcm2_per_w": 30.554765701293945,
+   "elements": 1737,
+   "sidelobe_max": 0.01299719512462616,
+   "dT_per_w": {
+    "lens": 15.397849354711182,
+    "lid": 16.410427946574334,
+    "cornea": 18.46833711140533,
+    "retina_still": 42.874188329152865,
+    "retina_scanned": 11.643746196476407
+   },
+   "spots_in_6mm_field": 56.20595791150702,
+   "scenarios": {
+    "high": {
+     "threshold_wcm2": 255.0,
+     "pressure_mpa": 2.829664291042314,
+     "mi_insitu": 1.3339165391182966,
+     "peak_power_w": 8.345670279160451,
+     "px_per_s_heat": 0.6488002134166794,
+     "px_per_s_front": 0.6488002134166794,
+     "px_per_s_retina": 1.0290726761939375,
+     "px_per_s_single_focus": 0.6488002134166794,
+     "px_per_frame": 0.12976004268333588,
+     "px_per_frame_single_focus": 0.12976004268333588,
+     "limiting": "front of eye"
+    },
+    "mid": {
+     "threshold_wcm2": 25.0,
+     "pressure_mpa": 0.8860022573334675,
+     "mi_insitu": 0.4176654695380556,
+     "peak_power_w": 0.8182029685451422,
+     "px_per_s_heat": 6.617762176850131,
+     "px_per_s_front": 6.617762176850131,
+     "px_per_s_retina": 10.496541297178165,
+     "px_per_s_single_focus": 6.617762176850131,
+     "px_per_frame": 1.323552435370026,
+     "px_per_frame_single_focus": 1.323552435370026,
+     "limiting": "front of eye"
+    },
+    "low": {
+     "threshold_wcm2": 1.0,
+     "pressure_mpa": 0.17720045146669353,
+     "mi_insitu": 0.08353309390761114,
+     "peak_power_w": 0.03272811874180569,
+     "px_per_s_heat": 165.44405442125327,
+     "px_per_s_front": 165.44405442125327,
+     "px_per_s_retina": 262.4135324294541,
+     "px_per_s_single_focus": 100.0,
+     "px_per_frame": 33.088810884250655,
+     "px_per_frame_single_focus": 20.0,
+     "limiting": "front of eye"
+    }
+   },
+   "pixels_per_frame_mid": 1.323552435370026
+  },
+  {
+   "f_mhz": 6.0,
+   "fwhm_mm": 0.5319444444444444,
+   "fwhm_deg": 1.8342911877394636,
+   "gain_wcm2_per_w": 33.2157096862793,
+   "elements": 3088,
+   "sidelobe_max": 0.011702115647494793,
+   "dT_per_w": {
+    "lens": 16.94346515458756,
+    "lid": 19.19308928119896,
+    "cornea": 21.018103032055862,
+    "retina_still": 36.630165807050155,
+    "retina_scanned": 9.506241929391273
+   },
+   "spots_in_6mm_field": 99.92170295379024,
+   "scenarios": {
+    "high": {
+     "threshold_wcm2": 191.25,
+     "pressure_mpa": 2.4505611602243267,
+     "mi_insitu": 1.000437404338722,
+     "peak_power_w": 5.757817665386247,
+     "px_per_s_heat": 0.8263205919555435,
+     "px_per_s_front": 0.8263205919555435,
+     "px_per_s_retina": 1.826977628828676,
+     "px_per_s_single_focus": 0.8263205919555435,
+     "px_per_frame": 0.16526411839110872,
+     "px_per_frame_single_focus": 0.16526411839110872,
+     "limiting": "front of eye"
+    },
+    "mid": {
+     "threshold_wcm2": 18.75,
+     "pressure_mpa": 0.7673004626611404,
+     "mi_insitu": 0.31324910215354174,
+     "peak_power_w": 0.5644919279790438,
+     "px_per_s_heat": 8.428470037946544,
+     "px_per_s_front": 8.428470037946544,
+     "px_per_s_retina": 18.635171814052494,
+     "px_per_s_single_focus": 8.428470037946544,
+     "px_per_frame": 1.685694007589309,
+     "px_per_frame_single_focus": 1.685694007589309,
+     "limiting": "front of eye"
+    },
+    "low": {
+     "threshold_wcm2": 0.75,
+     "pressure_mpa": 0.15346009253222806,
+     "mi_insitu": 0.06264982043070834,
+     "peak_power_w": 0.022579677119161753,
+     "px_per_s_heat": 210.71175094866356,
+     "px_per_s_front": 210.71175094866356,
+     "px_per_s_retina": 465.87929535131235,
+     "px_per_s_single_focus": 100.0,
+     "px_per_frame": 42.14235018973271,
+     "px_per_frame_single_focus": 20.0,
+     "limiting": "front of eye"
+    }
+   },
+   "pixels_per_frame_mid": 1.685694007589309
+  },
+  {
+   "f_mhz": 9.0,
+   "fwhm_mm": 0.3688148148148148,
+   "fwhm_deg": 1.2717752234993616,
+   "gain_wcm2_per_w": 29.32809066772461,
+   "elements": 6941,
+   "sidelobe_max": 0.008457210846245289,
+   "dT_per_w": {
+    "lens": 17.74275111771652,
+    "lid": 22.253375246606623,
+    "cornea": 23.360646167682273,
+    "retina_still": 22.11939384376544,
+    "retina_scanned": 10.250681556528155
+   },
+   "spots_in_6mm_field": 207.86227038279222,
+   "scenarios": {
+    "high": {
+     "threshold_wcm2": 127.5,
+     "pressure_mpa": 2.0008748086774446,
+     "mi_insitu": 0.6669582695591482,
+     "peak_power_w": 4.347367902142808,
+     "px_per_s_heat": 0.9846655733752562,
+     "px_per_s_front": 0.9846655733752562,
+     "px_per_s_retina": 2.243989721685211,
+     "px_per_s_single_focus": 0.9846655733752562,
+     "px_per_frame": 0.19693311467505123,
+     "px_per_frame_single_focus": 0.19693311467505123,
+     "limiting": "front of eye"
+    },
+    "mid": {
+     "threshold_wcm2": 12.5,
+     "pressure_mpa": 0.6264982043070834,
+     "mi_insitu": 0.20883273476902778,
+     "peak_power_w": 0.4262125394257655,
+     "px_per_s_heat": 10.043588848427612,
+     "px_per_s_front": 10.043588848427612,
+     "px_per_s_retina": 22.88869516118915,
+     "px_per_s_single_focus": 10.043588848427612,
+     "px_per_frame": 2.0087177696855223,
+     "px_per_frame_single_focus": 2.0087177696855223,
+     "limiting": "front of eye"
+    },
+    "low": {
+     "threshold_wcm2": 0.5,
+     "pressure_mpa": 0.12529964086141668,
+     "mi_insitu": 0.04176654695380556,
+     "peak_power_w": 0.01704850157703062,
+     "px_per_s_heat": 251.08972121069027,
+     "px_per_s_front": 251.08972121069027,
+     "px_per_s_retina": 572.2173790297288,
+     "px_per_s_single_focus": 100.0,
+     "px_per_frame": 50.21794424213805,
+     "px_per_frame_single_focus": 20.0,
+     "limiting": "front of eye"
+    }
+   },
+   "pixels_per_frame_mid": 2.0087177696855223
+  },
+  {
+   "f_mhz": 12.0,
+   "fwhm_mm": 0.2819305555555555,
+   "fwhm_deg": 0.9721743295019156,
+   "gain_wcm2_per_w": 22.293657302856445,
+   "elements": 12344,
+   "sidelobe_max": 0.005251150578260422,
+   "dT_per_w": {
+    "lens": 18.145113713213316,
+    "lid": 24.909850415913517,
+    "cornea": 25.330701984006065,
+    "retina_still": 15.860706586480292,
+    "retina_scanned": 10.873698004724423
+   },
+   "spots_in_6mm_field": 355.7198396361349,
+   "scenarios": {
+    "high": {
+     "threshold_wcm2": 95.625,
+     "pressure_mpa": 1.7328084141069953,
+     "mi_insitu": 0.5002187021693612,
+     "peak_power_w": 4.289336590266315,
+     "px_per_s_heat": 0.920370409265684,
+     "px_per_s_front": 0.920370409265684,
+     "px_per_s_retina": 2.144038628061713,
+     "px_per_s_single_focus": 0.920370409265684,
+     "px_per_frame": 0.1840740818531368,
+     "px_per_frame_single_focus": 0.1840740818531368,
+     "limiting": "front of eye"
+    },
+    "mid": {
+     "threshold_wcm2": 9.375,
+     "pressure_mpa": 0.5425633603552676,
+     "mi_insitu": 0.15662455107677087,
+     "peak_power_w": 0.42052319512414854,
+     "px_per_s_heat": 9.387778174509979,
+     "px_per_s_front": 9.387778174509979,
+     "px_per_s_retina": 21.869194006229478,
+     "px_per_s_single_focus": 9.387778174509979,
+     "px_per_frame": 1.8775556349019957,
+     "px_per_frame_single_focus": 1.8775556349019957,
+     "limiting": "front of eye"
+    },
+    "low": {
+     "threshold_wcm2": 0.375,
+     "pressure_mpa": 0.10851267207105353,
+     "mi_insitu": 0.03132491021535417,
+     "peak_power_w": 0.01682092780496594,
+     "px_per_s_heat": 234.69445436274947,
+     "px_per_s_front": 234.69445436274947,
+     "px_per_s_retina": 546.7298501557368,
+     "px_per_s_single_focus": 100.0,
+     "px_per_frame": 46.93889087254989,
+     "px_per_frame_single_focus": 20.0,
+     "limiting": "front of eye"
+    }
+   },
+   "pixels_per_frame_mid": 1.8775556349019957
+  }
+ ]
+}
